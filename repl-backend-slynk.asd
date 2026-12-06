@@ -1,9 +1,9 @@
 (defsystem "repl-backend-slynk"
-  :version "0.2.2"
+  :version "0.3.0"
   :description "Sly Slynk wire backend for repl-protocol"
   :author "egao1980"
   :license "MIT"
-  :depends-on ((:version "repl-protocol" "0.2.7"))
+  :depends-on ((:version "repl-protocol" "0.4.0") "repl-protocol/swank-family")
   ;; Spawned images load slynk (ghcr.io/egao1980/cl-systems/slynk) with ASDF;
   ;; the server image never loads it, so it is an install root, not a dependency.
   :properties (:cl-repo (:ci (:with ("slynk"))))
