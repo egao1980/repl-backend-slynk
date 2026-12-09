@@ -1,7 +1,7 @@
 (defsystem "repl-backend-slynk"
   :version "0.3.0"
   :description "Sly Slynk wire backend for repl-protocol"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "repl-protocol" "0.4.0") "repl-protocol/swank-family")
   ;; Spawned images load slynk (ghcr.io/egao1980/cl-systems/slynk) with ASDF;
