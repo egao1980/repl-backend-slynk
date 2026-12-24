@@ -14,7 +14,7 @@
   :in-order-to ((test-op (test-op "repl-backend-slynk/tests"))))
 
 (defsystem "repl-backend-slynk/tests"
-  :depends-on ("repl-backend-slynk" "repl-protocol/conformance" "process-backend-uiop" "rove")
+  :depends-on ("repl-backend-slynk" "repl-protocol/conformance" "process-backend-uiop" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
