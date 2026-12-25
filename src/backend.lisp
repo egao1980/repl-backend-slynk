@@ -57,6 +57,24 @@
 (defmethod repl-connect ((backend slynk-backend) &key (host "127.0.0.1") port)
   (open-wire-connection 'slynk-connection host port :backend backend))
 
+(defparameter *miser-ext-symbols*
+  '("*INVOKE-DEBUGGER-HOOK*" "COMPILE-AND-LOAD-STRING" "COMPILER-SOURCE-LOCATION"
+    "DEFINITION-SOURCE" "FLOAT-INFINITY-P" "FLOAT-NAN-P" "FUNCTION-CALLEES"
+    "FUNCTION-LAMBDA-LIST" "HASH-TABLE-WEAKNESS" "MACROEXPAND-ALL" "OCTETS-TO-STRING"
+    "PACKAGE-LOCAL-NICKNAMES" "RESOLVE-SOURCE-PATHNAME" "STRING-TO-OCTETS" "TYPE-NAME-P"
+    "WHO-CALLS" "WITH-COMPILATION-POLICY")
+  "MISER-EXT symbols Slynk's Miser backend uses. Miser 0.4.0 exports them all;
+0.1.0 lacks ten.")
+
+(defun miser-floor-form ()
+  "--eval form (a string) that, on Miser, stops with an error naming the Miser
+Slynk needs when MISER-EXT lacks a symbol in *MISER-EXT-SYMBOLS*. Elsewhere
+it does nothing."
+  (with-standard-io-syntax
+      (let ((*print-readably* nil))
+        (format nil "(let ((p (find-package \"MISER-EXT\"))) (when p (let ((missing (remove-if (lambda (n) (eq :external (nth-value 1 (find-symbol n p)))) '~S))) (when missing (error \"Slynk on Miser needs Miser 0.4.0 or later: this Miser (~~A) does not export ~~{MISER-EXT:~~A~~^, ~~}.\" (lisp-implementation-version) missing)))))"
+                *miser-ext-symbols*))))
+
 (defun slynk-loader-forms (port-file)
   "--eval forms that load Slynk and its mrepl contrib with ASDF and start a
 server writing its port to PORT-FILE. Slynk resolves from the directory this
@@ -65,6 +83,7 @@ else from the child's own registry; never from Quicklisp."
   (remove nil
           (list "(require :asdf)"
                 (system-registry-form '("slynk"))
+                (miser-floor-form)
                 "(asdf:load-system :slynk)"
                 "(asdf:load-system :slynk/mrepl)"
                 (format nil "(funcall (intern \"START-SERVER\" :slynk) ~S :dont-close t)" port-file))))
