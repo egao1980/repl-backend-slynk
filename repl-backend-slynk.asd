@@ -1,5 +1,5 @@
 (defsystem "repl-backend-slynk"
-  :version "0.3.1"
+  :version "0.3.2"
   :description "Sly Slynk wire backend for repl-protocol"
   :author "Nikolai Matiushev"
   :license "MIT"
