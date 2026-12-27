@@ -66,27 +66,11 @@
   "MISER-EXT symbols Slynk's Miser backend uses. Miser 0.4.0 exports them all;
 0.1.0 lacks ten.")
 
-(defun miser-floor-form ()
-  "--eval form (a string) that, on Miser, stops with an error naming the Miser
-Slynk needs when MISER-EXT lacks a symbol in *MISER-EXT-SYMBOLS*. Elsewhere
-it does nothing."
-  (with-standard-io-syntax
-      (let ((*print-readably* nil))
-        (format nil "(let ((p (find-package \"MISER-EXT\"))) (when p (let ((missing (remove-if (lambda (n) (eq :external (nth-value 1 (find-symbol n p)))) '~S))) (when missing (error \"Slynk on Miser needs Miser 0.4.0 or later: this Miser (~~A) does not export ~~{MISER-EXT:~~A~~^, ~~}.\" (lisp-implementation-version) missing)))))"
-                *miser-ext-symbols*))))
-
 (defun slynk-loader-forms (port-file)
-  "--eval forms that load Slynk and its mrepl contrib with ASDF and start a
-server writing its port to PORT-FILE. Slynk resolves from the directory this
-image finds it in (the cl-repo install tree, ghcr.io/egao1980/cl-systems/slynk),
-else from the child's own registry; never from Quicklisp."
-  (remove nil
-          (list "(require :asdf)"
-                (system-registry-form '("slynk"))
-                (miser-floor-form)
-                "(asdf:load-system :slynk)"
-                "(asdf:load-system :slynk/mrepl)"
-                (format nil "(funcall (intern \"START-SERVER\" :slynk) ~S :dont-close t)" port-file))))
+  "--eval forms that load Slynk and its mrepl contrib and start a server writing
+its port to PORT-FILE (SERVER-LOADER-FORMS)."
+  (server-loader-forms "slynk" port-file :systems '("slynk" "slynk/mrepl")
+                                         :miser-symbols *miser-ext-symbols*))
 
 (defmethod repl-spawn ((backend slynk-backend) &rest options &key command directory env timeout)
   (declare (ignore command directory env timeout))
