@@ -88,10 +88,8 @@ else from the child's own registry; never from Quicklisp."
                 "(asdf:load-system :slynk/mrepl)"
                 (format nil "(funcall (intern \"START-SERVER\" :slynk) ~S :dont-close t)" port-file))))
 
-(defmethod repl-spawn ((backend slynk-backend) &key (command *default-image-command*) directory env (timeout 180))
-  (multiple-value-bind (port process) (spawn-image #'slynk-loader-forms :command command
-                                                                        :directory directory :env env
-                                                                        :timeout timeout)
-    (let ((conn (repl-connect backend :port port)))
-      (setf (connection-process conn) process)
-      conn)))
+(defmethod repl-spawn ((backend slynk-backend) &rest options &key command directory env timeout)
+  (declare (ignore command directory env timeout))
+  (apply #'spawn-connection #'slynk-loader-forms
+         (lambda (port) (repl-connect backend :port port))
+         options))

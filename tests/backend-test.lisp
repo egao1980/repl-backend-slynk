@@ -30,17 +30,20 @@
 
 (deftest slynk-conformance
   (process-backend-uiop:use-uiop-process-backend)
-  (let ((conn (repl-spawn (make-slynk-backend))))
+  (let* ((conn (repl-spawn (make-slynk-backend)))
+         (log (connection-log-file conn)))
+    (ok (probe-file log))
     (unwind-protect (repl-protocol/conformance:run-conformance conn)
-      (repl-disconnect conn :kill t))))
+      (repl-disconnect conn :kill t))
+    (ok (not (probe-file log)) "the image's log is deleted with it")))
 
 (defun abort-all (conn)
   (loop for state = (repl-debugger-state conn)
         while state
         do (handler-case
                (repl-invoke-restart conn (let ((r (find-if (lambda (r) (search "ABORT" (string (restart-info-name r)) :test #'char-equal))
-                                                 (debugger-state-restarts state))))
-                                   (if r (restart-info-index r) 0)))
+                                                           (debugger-state-restarts state))))
+                                           (if r (restart-info-index r) 0)))
              (repl-not-in-debugger () (return)))))
 
 (deftest channel-input-after-abort
